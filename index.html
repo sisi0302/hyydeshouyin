@@ -390,7 +390,7 @@ box-shadow:0 10px 30px rgba(0,0,0,.3);
   <main>
     <div class="customer">
       <div class="face" id="face">🥶</div>
-      <div class="bubble" id="bubble">等客人上门…</div>
+      <div class="bubble" id="bubble">等祖宗们上门…</div>
     </div>
 
     <div class="progress" id="progress"></div>
@@ -491,7 +491,7 @@ const GOODS = [
 
 
 /* 报单时用的口语 */
-const OPENERS    = ["我不好，我不想上学！，", "早啊，打工人，", "冷死了！记得多穿点侯雅韵，","早啊，", "您好，"];
+const OPENERS    = ["我不好，我不想上学！，", "早啊，打工人，", "冷死了！记得多穿点侯雅韵，","可恶的早班对吧，", "我不用上班羡慕不，打工人，"];
 const CONNECTORS = ["我要一个", "再来一个", "还有", "给老娘来个", "再要", "再来个"];
 const CLOSERS    = ["好，就这些。", "就这些，快点啊，慢死了侯雅韵。", "好了，就这么多。", "嗯…就这些，可以了。"];
 
@@ -1011,12 +1011,16 @@ window.addEventListener("keydown", e => {
     return;
   }
 
-  // 回车（含小键盘回车）→ 确认
-  if(k === "Enter" || k === "NumpadEnter"){
-    e.preventDefault();
-    physicalPress("ok");
+  // 回车（含小键盘回车）
+if(k === "Enter" || k === "NumpadEnter"){
+  e.preventDefault();
+  if(phase === "done"){
+    if(!e.repeat) nextCustomer();   // 整单完成后，回车直接下一位
     return;
   }
+  physicalPress("ok");
+  return;
+}
 });
 
 ticketBtn.addEventListener("click", openReceipt);
