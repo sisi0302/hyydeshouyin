@@ -466,7 +466,7 @@ const GOODS = [
   {code:"64200246", name:"牛肉包"},
   {code:"642184",   name:"原味浆"},
   {code:"642185",   name:"红枣浆"},
-  {code:"64200351", name:"鸡蛋"},
+  {code:"64200351", name:"茶叶蛋"},
   {code:"64000021", name:"溏心蛋"},
   {code:"6420114",  name:"鲜肉粽"},
   {code:"64210555", name:"东坡肉"},
@@ -493,7 +493,7 @@ const GOODS = [
 /* 报单时用的口语 */
 const OPENERS    = ["我不好，我不想上学！，", "早啊，打工人，", "冷死了！记得多穿点侯雅韵，","可恶的早班对吧，", "我不用上班羡慕不，打工人，"];
 const CONNECTORS = ["我要一个", "再来一个", "还有", "给老娘来个", "再要", "再来个"];
-const CLOSERS    = ["好，就这些。", "就这些，快点啊，慢死了侯雅韵。", "好了，就这么多。", "嗯…就这些，可以了。"];
+const CLOSERS    = ["好，就这些。", "就这些，快点啊，慢死了侯雅韵。", "好了，就这么多。", "嗯…就这些，可以了。","你看看你，几分钟内让我改了多少版！"];
 
 /* ============================================
    元素
@@ -570,6 +570,7 @@ let codeBuffer = "";
 
 let announceTimer = null;
 let tickTimer = null;
+let deck = [];   // 商品牌堆，洗牌后依次抽，抽完再洗
 
 /* ============================================
    工具
@@ -581,16 +582,27 @@ function pick(arr){
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+/* 商品牌堆：全部洗乱，依次抽取，抽完再重洗 */
+function refillDeck(){
+  deck = GOODS.slice();
+  // Fisher-Yates 洗牌，保证完全打乱
+  for(let i = deck.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+}
+
 function createOrder(){
   const isBig = Math.random() < BIG_ORDER_RATE;
   const kinds = isBig ? randInt(BIG_MIN, BIG_MAX) : randInt(SMALL_MIN, SMALL_MAX);
 
-  const pool = GOODS.slice();
-  const items = [];
+  // 如果剩余不够这一单用，先重洗一整轮，保证同一单里不重复
+if(deck.length < kinds) refillDeck();
 
-  for(let i = 0; i < kinds; i++){
-    const idx = Math.floor(Math.random() * pool.length);
-    const g = pool.splice(idx, 1)[0];
+const items = [];
+
+for(let i = 0; i < kinds; i++){
+  const g = deck.pop();
 
     let qty = 1;
     const roll = Math.random();
