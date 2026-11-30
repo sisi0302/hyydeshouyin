@@ -246,6 +246,13 @@ grid-template-columns:repeat(3,1fr);
 }
 .key.ok:active{ background:rgba(50,95,160,1); }
 
+/* 物理键盘按下时的高亮 */
+.key.pressed{
+  background:rgba(255,255,255,.92);
+  transform:scale(.97);
+}
+.key.ok.pressed{ background:rgba(50,95,160,1); }
+
 /* ===== 小票弹窗 ===== */
 .receipt-mask{
   position:fixed;
@@ -954,6 +961,62 @@ keypadEl.addEventListener("click", e => {
   const btn = e.target.closest(".key");
   if(!btn) return;
   pressKey(btn.dataset.k);
+});
+
+/* ============================================
+   物理键盘 / 外接键盘支持
+   ============================================ */
+function flashKey(k){
+  const btn = keypadEl.querySelector('.key[data-k="' + k + '"]');
+  if(!btn) return;
+  btn.classList.add("pressed");
+  setTimeout(()=>btn.classList.remove("pressed"), 120);
+}
+
+// 真正处理一次物理按键（只有能输的阶段才响应）
+function physicalPress(k){
+  if(phase !== "announcing" && phase !== "playing") return;
+  pressKey(k);
+  flashKey(k);
+}
+
+window.addEventListener("keydown", e => {
+  const k = e.key;
+
+  // Esc：先关弹窗，没弹窗就清空当前输入
+  if(k === "Escape"){
+    if(receiptMask.classList.contains("show")){ closeReceipt(); e.preventDefault(); return; }
+    if(historyMask.classList.contains("show")){ closeHistory(); e.preventDefault(); return; }
+    if(codeBuffer){ codeBuffer = ""; renderCode(); e.preventDefault(); }
+    return;
+  }
+
+  // 弹窗打开时，不接收编码输入（但里面的按钮仍可用 Enter 点）
+  if(receiptMask.classList.contains("show") || historyMask.classList.contains("show")) return;
+
+  // 输入法组合中 / 组合快捷键，不处理
+  if(e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+  // 数字 0-9（主键盘和小键盘都算）
+  if(/^[0-9]$/.test(k)){
+    e.preventDefault();
+    physicalPress(k);
+    return;
+  }
+
+  // 退格 / Delete → 删除
+  if(k === "Backspace" || k === "Delete"){
+    e.preventDefault();
+    physicalPress("del");
+    return;
+  }
+
+  // 回车（含小键盘回车）→ 确认
+  if(k === "Enter" || k === "NumpadEnter"){
+    e.preventDefault();
+    physicalPress("ok");
+    return;
+  }
 });
 
 ticketBtn.addEventListener("click", openReceipt);
